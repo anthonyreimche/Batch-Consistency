@@ -1,0 +1,14 @@
+{
+  "id": "batch-consistency",
+  "name": "Batch Consistency",
+  "version": "1.0.0",
+  "description": "Even out exposure and white balance across a selection: match every photo to a reference, or smooth a time-lapse against itself so flicker goes and the change of light stays. Each photo gets one undoable step.",
+  "author": "Anthony Reimche",
+  "main": "dist/index.js",
+  "license": "GPL-3.0-or-later",
+  "categories": ["library"],
+  "keywords": ["batch", "consistency", "match", "exposure", "white balance", "colour", "time-lapse", "timelapse", "deflicker", "event", "sync"],
+  "repository": "anthonyreimche/Batch-Consistency",
+  "worksWith": ["anthonyreimche/Library"],
+  "minAppVersion": "3.2.8"
+}
