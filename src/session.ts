@@ -8,7 +8,6 @@
 import { run, type EngineDeps, type Failure, type Mode, type RunResult } from "./engine";
 import { measureFrame } from "./measure";
 import type { AppStore, CatalogPhoto, SafelightAPI } from "./safelight";
-import { captureTimeMs } from "./sequence";
 
 export const EXTENSION_ID = "batch-consistency";
 
@@ -92,7 +91,7 @@ export function createSession(api: SafelightAPI): Session {
     nameOf,
     timeOf: (id) => {
       const photo = photoOf(id);
-      return photo ? (captureTimeMs(photo.exif) ?? photo.dateCreated) : null;
+      return photo ? (api.library.captureTimeMs(photo.exif) ?? photo.dateCreated) : null;
     },
   };
 

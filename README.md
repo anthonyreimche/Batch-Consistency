@@ -10,6 +10,8 @@ Select the photos in the Library and open the **Consistency** panel.
 - **Sequence** evens out a time-lapse or a long burst against itself. The frames are put in capture order, and each is matched to the average of the frames around it. Flicker goes, and a slow change of the light, such as a sunset, stays. **Smoothing** sets how many frames each one is averaged over. The first and last frames keep their own look.
 - **Exposure** matches brightness with the Exposure slider. **White balance** matches the colour cast with Temp and Tint. Turn either off to leave that slider alone.
 
+For a time-lapse whose look should change on purpose, such as a sunset graded warmer as it goes, edit a few keyframes and blend them with the **Keyframes** extension first, then smooth the result here.
+
 Each changed photo gets one undoable step, "Match exposure and colour" or "Smooth exposure and colour", in Batch Consistency's own local history. **Stop** cancels a run and changes nothing.
 
 ## How photos are matched
@@ -32,6 +34,6 @@ npm install
 npm run check    # typecheck, build, then test
 ```
 
-Needs Safelight 3.2.8 (`api.catalog.getLook` and `applyParamPatches`; `api.develop.renderPhotoFloatFrame` came in 3.1.0). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
+Needs Safelight 3.2.9 (`api.library.captureTimeMs` puts a sequence in capture order; `api.catalog.getLook` and `applyParamPatches` came in 3.2.8, `api.develop.renderPhotoFloatFrame` in 3.1.0). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
 
 GPL-3.0-or-later.

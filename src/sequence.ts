@@ -5,20 +5,6 @@
 // slow change of the light stays.
 
 import type { Cast, Metrics } from "./measure";
-import type { ExifData } from "./safelight";
-
-const DATE_TIME = /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})/;
-
-/** Milliseconds on one fixed clock, so only differences mean anything (EXIF has
- *  no time zone). Null for a photo without a usable time. */
-export function captureTimeMs(exif: Pick<ExifData, "dateTimeOriginal" | "subSecTimeOriginal">): number | null {
-  const match = exif.dateTimeOriginal ? DATE_TIME.exec(exif.dateTimeOriginal.trim()) : null;
-  if (!match) return null;
-  const [year, month, day, hour, minute, second] = match.slice(1).map(Number);
-  if (month < 1 || month > 12 || day < 1 || day > 31 || hour > 23 || minute > 59 || second > 59) return null;
-  const digits = (exif.subSecTimeOriginal ?? "").replace(/\D/g, "").slice(0, 3).padEnd(3, "0");
-  return Date.UTC(year, month - 1, day, hour, minute, second) + Number(digits);
-}
 
 /** `items` by time, ties in their order, those without a time after the rest. */
 export function inCaptureOrder<T>(items: readonly T[], timeOf: (item: T) => number | null): T[] {

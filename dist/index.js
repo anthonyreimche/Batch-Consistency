@@ -5,91 +5,82 @@ function n(n) {
 }
 //#endregion
 //#region src/sequence.ts
-var r = /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2}):(\d{2})/;
-function i(e) {
-	let t = e.dateTimeOriginal ? r.exec(e.dateTimeOriginal.trim()) : null;
-	if (!t) return null;
-	let [n, i, a, o, s, c] = t.slice(1).map(Number);
-	if (i < 1 || i > 12 || a < 1 || a > 31 || o > 23 || s > 59 || c > 59) return null;
-	let l = (e.subSecTimeOriginal ?? "").replace(/\D/g, "").slice(0, 3).padEnd(3, "0");
-	return Date.UTC(n, i - 1, a, o, s, c) + Number(l);
-}
-function a(e, t) {
+function r(e, t) {
 	return e.map((e, n) => ({
 		item: e,
 		index: n,
 		time: t(e) ?? Infinity
 	})).sort((e, t) => e.time - t.time || e.index - t.index).map(({ item: e }) => e);
 }
-var o = (e) => e.reduce((e, t) => e + t, 0) / e.length;
-function s(e, t) {
+var i = (e) => e.reduce((e, t) => e + t, 0) / e.length;
+function a(e, t) {
 	let n = Math.max(0, Math.floor(t / 2));
 	return e.map((t, r) => {
-		let i = Math.min(n, r, e.length - 1 - r), a = e.slice(r - i, r + i + 1), s = a.map((e) => e.colour).filter((e) => e !== null);
+		let a = Math.min(n, r, e.length - 1 - r), o = e.slice(r - a, r + a + 1), s = o.map((e) => e.colour).filter((e) => e !== null);
 		return {
-			lum: o(a.map((e) => e.lum)),
+			lum: i(o.map((e) => e.lum)),
 			colour: t.colour && s.length ? {
-				rb: o(s.map((e) => e.rb)),
-				g: o(s.map((e) => e.g))
+				rb: i(s.map((e) => e.rb)),
+				g: i(s.map((e) => e.g))
 			} : null
 		};
 	});
 }
 //#endregion
 //#region src/wb.ts
-var c = 2e3, l = 5e4, u = -150, d = .6;
-function f(e) {
+var o = 2e3, s = 5e4, c = -150, l = .6;
+function u(e) {
 	return e <= .04045 ? e / 12.92 : ((e + .055) / 1.055) ** 2.4;
 }
-function p(e) {
+function d(e) {
 	let t = Math.min(5e4, Math.max(1e3, e)) / 100, n, r, i;
 	t <= 66 ? (n = 255, r = 99.4708025861 * Math.log(t) - 161.1195681661) : (n = 329.698727446 * (t - 60) ** -.1332047592, r = 288.1221695283 * (t - 60) ** -.0755148492), i = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
-	let a = (e) => f(Math.min(1, Math.max(8e-4, e / 255)));
+	let a = (e) => u(Math.min(1, Math.max(8e-4, e / 255)));
 	return [
 		a(n),
 		a(r),
 		a(i)
 	];
 }
-function m(e) {
-	let [t, , n] = p(e);
+function f(e) {
+	let [t, , n] = d(e);
 	return Math.log(n / t);
 }
-function h(e) {
-	let [t, n, r] = p(e);
+function p(e) {
+	let [t, n, r] = d(e);
 	return Math.log(Math.sqrt(t * r) / n);
 }
-var g = (e) => 1 - e / 150 * d;
-function _(e, t) {
+var m = (e) => 1 - e / 150 * l;
+function h(e, t) {
 	return {
-		rb: m(t.temperature) - m(e.temperature),
-		g: Math.log(g(t.tint) / g(e.tint)) + (h(t.temperature) - h(e.temperature))
+		rb: f(t.temperature) - f(e.temperature),
+		g: Math.log(m(t.tint) / m(e.tint)) + (p(t.temperature) - p(e.temperature))
 	};
 }
-var v = (e, t, n) => Math.min(n, Math.max(t, e));
-function y(e, t) {
-	let n = m(e) + t, r = Math.log(c), i = Math.log(l);
-	if (n <= m(2e3)) return c;
-	if (n >= m(5e4)) return l;
+var g = (e, t, n) => Math.min(n, Math.max(t, e));
+function _(e, t) {
+	let n = f(e) + t, r = Math.log(o), i = Math.log(s);
+	if (n <= f(2e3)) return o;
+	if (n >= f(5e4)) return s;
 	for (let e = 0; e < 60; e++) {
 		let e = (r + i) / 2;
-		m(Math.exp(e)) < n ? r = e : i = e;
+		f(Math.exp(e)) < n ? r = e : i = e;
 	}
 	return Math.exp((r + i) / 2);
 }
-var b = .005;
-function x(e, t, n) {
-	let r = Math.abs(t) < b ? e.temperature : v(Math.round(y(e.temperature, t) / 10) * 10, c, l), i = Math.log(g(e.tint)) + n - (h(r) - h(e.temperature));
+var v = .005;
+function y(e, t, n) {
+	let r = Math.abs(t) < v ? e.temperature : g(Math.round(_(e.temperature, t) / 10) * 10, o, s), i = Math.log(m(e.tint)) + n - (p(r) - p(e.temperature));
 	return {
 		temperature: r,
-		tint: v(Math.round((1 - Math.exp(i)) * (150 / d)), u, 150)
+		tint: g(Math.round((1 - Math.exp(i)) * (150 / l)), c, 150)
 	};
 }
-var S = .02, C = .01, w = .25, T = 1.5, E = (e, t, n) => Math.min(n, Math.max(t, e)), D = (e) => Math.round(e * 100) / 100;
-function O(e, t, n, r) {
-	return Math.abs(t) >= r ? E(e / t, w, T) : n;
+var b = .02, x = .01, S = .25, C = 1.5, w = (e, t, n) => Math.min(n, Math.max(t, e)), T = (e) => Math.round(e * 100) / 100;
+function E(e, t, n, r) {
+	return Math.abs(t) >= r ? w(e / t, S, C) : n;
 }
-async function k(e, t, n, r) {
+async function D(e, t, n, r) {
 	let i = r.cap ?? 8, a = {
 		exposure: e.exposure,
 		temperature: e.temperature,
@@ -97,24 +88,24 @@ async function k(e, t, n, r) {
 	}, o = r.first ?? null, s = 1, c = 1, l = null, u = null;
 	for (let e = 0; e < i; e++) {
 		if (o ??= await n(a), !o) throw Error("Couldn't render the photo to measure it.");
-		l && (s = O(o.lum - l.measured.lum, a.exposure - l.look.exposure, s, .01), o.colour && l.measured.colour && (c = O(o.colour.rb - l.measured.colour.rb, _(l.look, a).rb, c, .02)));
+		l && (s = E(o.lum - l.measured.lum, a.exposure - l.look.exposure, s, .01), o.colour && l.measured.colour && (c = E(o.colour.rb - l.measured.colour.rb, h(l.look, a).rb, c, .02)));
 		let e = t.lum - o.lum, i = r.colour && t.colour && o.colour ? {
 			have: o.colour,
 			want: t.colour
-		} : null, d = i ? i.want.rb - i.have.rb : 0, f = i ? i.want.g - i.have.g : 0, p = !r.exposure || Math.abs(e) < S, m = !i || Math.abs(d) < C && Math.abs(f) < C;
+		} : null, d = i ? i.want.rb - i.have.rb : 0, f = i ? i.want.g - i.have.g : 0, p = !r.exposure || Math.abs(e) < b, m = !i || Math.abs(d) < x && Math.abs(f) < x;
 		if (p && m) return {
 			look: a,
 			measured: o,
 			converged: !0
 		};
-		let h = (r.exposure ? Math.abs(e) : 0) + Math.abs(d) + Math.abs(f);
-		(!u || h < u.error) && (u = {
+		let g = (r.exposure ? Math.abs(e) : 0) + Math.abs(d) + Math.abs(f);
+		(!u || g < u.error) && (u = {
 			look: a,
 			measured: o,
-			error: h
+			error: g
 		});
-		let g = { ...a };
-		if (p || (g.exposure = E(D(a.exposure + e / s), -5, 5)), m || Object.assign(g, x(a, d / c, f)), g.exposure === a.exposure && g.temperature === a.temperature && g.tint === a.tint) return {
+		let _ = { ...a };
+		if (p || (_.exposure = w(T(a.exposure + e / s), -5, 5)), m || Object.assign(_, y(a, d / c, f)), _.exposure === a.exposure && _.temperature === a.temperature && _.tint === a.tint) return {
 			look: a,
 			measured: o,
 			converged: !1
@@ -122,7 +113,7 @@ async function k(e, t, n, r) {
 		l = {
 			look: a,
 			measured: o
-		}, a = g, o = null;
+		}, a = _, o = null;
 	}
 	return {
 		look: u.look,
@@ -132,15 +123,15 @@ async function k(e, t, n, r) {
 }
 //#endregion
 //#region src/engine.ts
-function A(e, t, n) {
+function O(e, t, n) {
 	return `${e === "reference" ? "Match" : "Smooth"} ${t && n ? "exposure and colour" : t ? "exposure" : "colour"}`;
 }
-var j = (e) => (e instanceof Error ? e.message : String(e)) || "Unknown error", M = () => new Promise((e) => setTimeout(e, 0)), N = (e) => ({
+var k = (e) => (e instanceof Error ? e.message : String(e)) || "Unknown error", A = () => new Promise((e) => setTimeout(e, 0)), j = (e) => ({
 	exposure: e.exposure,
 	temperature: e.temperature,
 	tint: e.tint
 });
-function P(e, t) {
+function M(e, t) {
 	return {
 		changed: 0,
 		total: e,
@@ -150,42 +141,42 @@ function P(e, t) {
 		...t ? { error: t } : {}
 	};
 }
-async function F(e, t) {
-	if (!e.exposure && !e.colour) return P(0, "Choose exposure, colour or both.");
-	let n = [...new Set(e.ids)], r = [], i = (e, n) => r.push({
+async function N(e, t) {
+	if (!e.exposure && !e.colour) return M(0, "Choose exposure, colour or both.");
+	let n = [...new Set(e.ids)], i = [], o = (e, n) => i.push({
 		filename: t.nameOf(e),
-		reason: j(n)
-	}), o = (e, n) => t.measure(e, n.params, n.paramBag), c, l = !1, u, d = 0, f = 0, p = () => e.onProgress?.(++f, d);
+		reason: k(n)
+	}), s = (e, n) => t.measure(e, n.params, n.paramBag), c, l = !1, u, d = 0, f = 0, p = () => e.onProgress?.(++f, d);
 	if (e.mode === "reference") {
 		let r = e.referenceId;
-		if (n.length < 2 || !r || !n.includes(r)) return P(0, "Select at least two photos.");
-		let a = n.filter((e) => e !== r);
-		u = a.length, d = u;
-		let s = await o(r, await t.getLook(r)).catch(() => null);
-		if (!s) return P(u, `Couldn't render the reference photo, ${t.nameOf(r)}.`);
-		l = e.colour && s.colour === null, c = [];
-		for (let e of a) try {
+		if (n.length < 2 || !r || !n.includes(r)) return M(0, "Select at least two photos.");
+		let i = n.filter((e) => e !== r);
+		u = i.length, d = u;
+		let a = await s(r, await t.getLook(r)).catch(() => null);
+		if (!a) return M(u, `Couldn't render the reference photo, ${t.nameOf(r)}.`);
+		l = e.colour && a.colour === null, c = [];
+		for (let e of i) try {
 			c.push({
 				id: e,
 				look: await t.getLook(e),
-				target: s
+				target: a
 			});
 		} catch (t) {
-			i(e, t);
+			o(e, t);
 		}
 	} else {
-		if (n.length < 3) return P(0, "Select at least three photos for a sequence.");
-		let l = a(n, t.timeOf);
+		if (n.length < 3) return M(0, "Select at least three photos for a sequence.");
+		let l = r(n, t.timeOf);
 		u = l.length, d = 2 * u;
 		let m = [];
 		for (let n of l) {
 			if (e.signal?.aborted) return {
-				...P(u),
-				failures: r,
+				...M(u),
+				failures: i,
 				cancelled: !0
 			};
 			try {
-				let e = await t.getLook(n), r = await o(n, e);
+				let e = await t.getLook(n), r = await s(n, e);
 				if (!r) throw Error("Couldn't render the photo to measure it.");
 				m.push({
 					id: n,
@@ -193,11 +184,11 @@ async function F(e, t) {
 					first: r
 				});
 			} catch (e) {
-				i(n, e);
+				o(n, e);
 			}
-			p(), await M();
+			p(), await A();
 		}
-		let h = s(m.map((e) => e.first), e.window);
+		let h = a(m.map((e) => e.first), e.window);
 		f += u - m.length, c = m.map((e, t) => ({
 			...e,
 			target: h[t]
@@ -206,12 +197,12 @@ async function F(e, t) {
 	let m = [], h = 0;
 	for (let t of c) {
 		if (e.signal?.aborted) return {
-			...P(u),
-			failures: r,
+			...M(u),
+			failures: i,
 			cancelled: !0
 		};
 		try {
-			let n = N(t.look.params), r = await k(n, t.target, (e) => o(t.id, {
+			let n = j(t.look.params), r = await D(n, t.target, (e) => s(t.id, {
 				...t.look,
 				params: {
 					...t.look.params,
@@ -229,18 +220,18 @@ async function F(e, t) {
 				params: i
 			});
 		} catch (e) {
-			i(t.id, e);
+			o(t.id, e);
 		}
-		p(), await M();
+		p(), await A();
 	}
 	return e.signal?.aborted ? {
-		...P(u),
-		failures: r,
+		...M(u),
+		failures: i,
 		cancelled: !0
 	} : {
-		changed: m.length ? await t.commit(m, A(e.mode, e.exposure, e.colour)) : 0,
+		changed: m.length ? await t.commit(m, O(e.mode, e.exposure, e.colour)) : 0,
 		total: u,
-		failures: r,
+		failures: i,
 		cancelled: !1,
 		unsettled: h,
 		...l ? { colourSkipped: l } : {}
@@ -248,16 +239,16 @@ async function F(e, t) {
 }
 //#endregion
 //#region src/measure.ts
-var I = 2 ** -12, L = .98, R = .01, z = 8, B = .02;
-function V(e) {
+var P = 2 ** -12, F = .98, I = .01, L = 8, R = .02;
+function z(e) {
 	let t = e.width * e.height;
 	if (t === 0) return null;
 	let { data: n } = e, r = 0, i = 0, a = 0, o = 0, s = 0;
 	for (let e = 0; e < t; e++) {
 		let t = n[e * 4], c = n[e * 4 + 1], l = n[e * 4 + 2], u = .2126 * t + .7152 * c + .0722 * l;
-		r += Math.log2(Math.max(u, I)), u > R && Math.max(t, c, l) < L && Math.min(t, c, l) > 0 && (i += t, a += c, o += l, s++);
+		r += Math.log2(Math.max(u, P)), u > I && Math.max(t, c, l) < F && Math.min(t, c, l) > 0 && (i += t, a += c, o += l, s++);
 	}
-	let c = s >= Math.max(z, t * B);
+	let c = s >= Math.max(L, t * R);
 	return {
 		lum: r / t,
 		colour: c ? {
@@ -268,24 +259,24 @@ function V(e) {
 }
 //#endregion
 //#region src/session.ts
-var H = "batch-consistency", U = [
+var B = "batch-consistency", V = [
 	3,
 	5,
 	7,
 	9,
 	15,
 	25
-], W = {
+], H = {
 	reference: 2,
 	sequence: 3
-}, G = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
-function K(e, t, n) {
+}, U = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`;
+function W(e, t, n) {
 	if (e.error) return e.error;
 	if (e.cancelled) return "Stopped. Nothing was changed.";
-	let r = [e.failures.length >= e.total ? "No photos were matched." : e.changed === 0 ? t === "reference" ? `Every photo already matches ${n}.` : "The sequence is already even." : t === "reference" ? `Matched ${G(e.changed, "photo")} to ${n}.` : `Smoothed ${G(e.changed, "photo")}.`];
-	return e.colourSkipped && r.push(`The colour of ${n} couldn't be read, so white balance was left alone.`), e.unsettled && r.push(`${G(e.unsettled, "photo")} reached the end of a slider before matching.`), e.failures.length && r.push(`${e.failures.length} couldn't be matched.`), r.join(" ");
+	let r = [e.failures.length >= e.total ? "No photos were matched." : e.changed === 0 ? t === "reference" ? `Every photo already matches ${n}.` : "The sequence is already even." : t === "reference" ? `Matched ${U(e.changed, "photo")} to ${n}.` : `Smoothed ${U(e.changed, "photo")}.`];
+	return e.colourSkipped && r.push(`The colour of ${n} couldn't be read, so white balance was left alone.`), e.unsettled && r.push(`${U(e.unsettled, "photo")} reached the end of a slider before matching.`), e.failures.length && r.push(`${e.failures.length} couldn't be matched.`), r.join(" ");
 }
-function q(e) {
+function G(e) {
 	let t = e.stores.useCatalogStore, n = (t, n) => e.settings.get(t, n), r = e.stores.create()(() => ({
 		mode: n("mode", "reference") === "sequence" ? "sequence" : "reference",
 		exposure: n("exposure", !0),
@@ -295,85 +286,85 @@ function q(e) {
 		progress: null,
 		status: "",
 		failures: []
-	})), a = null, o = (e) => t.getState().photos.find((t) => t.id === e), s = (e) => o(e)?.filename ?? e, c = {
+	})), i = null, a = (e) => t.getState().photos.find((t) => t.id === e), o = (e) => a(e)?.filename ?? e, s = {
 		getLook: (t) => e.catalog.getLook(t),
 		measure: async (t, n, r) => {
 			let i = await e.develop.renderPhotoFloatFrame(t, n, {
 				point: "output",
 				paramBag: r
 			});
-			return i ? V(i) : null;
+			return i ? z(i) : null;
 		},
 		commit: (t, n) => e.catalog.applyParamPatches(t, n),
-		nameOf: s,
-		timeOf: (e) => {
-			let t = o(e);
-			return t ? i(t.exif) ?? t.dateCreated : null;
+		nameOf: o,
+		timeOf: (t) => {
+			let n = a(t);
+			return n ? e.library.captureTimeMs(n.exif) ?? n.dateCreated : null;
 		}
 	};
-	function l() {
+	function c() {
 		let { selectedIds: e, activePhotoId: n } = t.getState();
 		return n && e.has(n) ? n : e.values().next().value ?? null;
 	}
-	let u = (t, n) => {
+	let l = (t, n) => {
 		r.setState({ [t]: n }), e.settings.set(t, n);
 	};
 	return {
 		store: r,
-		referenceId: l,
+		referenceId: c,
 		async run() {
 			if (r.getState().busy) return;
-			let { mode: e, exposure: n, colour: i, window: o } = r.getState(), u = l();
-			a = new AbortController(), r.setState({
+			let { mode: e, exposure: n, colour: a, window: l } = r.getState(), u = c();
+			i = new AbortController(), r.setState({
 				busy: !0,
 				progress: null,
 				status: "",
 				failures: []
 			});
 			try {
-				let l = await F({
+				let c = await N({
 					mode: e,
 					ids: [...t.getState().selectedIds],
 					referenceId: u ?? void 0,
 					exposure: n,
-					colour: i,
-					window: o,
-					signal: a.signal,
+					colour: a,
+					window: l,
+					signal: i.signal,
 					onProgress: (e, t) => r.setState({ progress: {
 						done: e,
 						total: t
 					} })
-				}, c);
+				}, s);
 				r.setState({
-					status: K(l, e, u ? s(u) : ""),
-					failures: l.failures
+					status: W(c, e, u ? o(u) : ""),
+					failures: c.failures
 				});
 			} catch (e) {
 				r.setState({ status: `The run failed: ${e instanceof Error ? e.message : String(e)}` });
 			} finally {
-				a = null, r.setState({
+				i = null, r.setState({
 					busy: !1,
 					progress: null
 				});
 			}
 		},
-		stop: () => a?.abort(),
-		setMode: (e) => u("mode", e),
-		setExposure: (e) => u("exposure", e),
-		setColour: (e) => u("colour", e),
-		setWindow: (e) => u("window", e)
+		stop: () => i?.abort(),
+		setMode: (e) => l("mode", e),
+		setExposure: (e) => l("exposure", e),
+		setColour: (e) => l("colour", e),
+		setWindow: (e) => l("window", e)
 	};
 }
 //#endregion
 //#region src/Panel.tsx
-var J = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`, Y = {
+var K = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`, q = {
 	2: "two",
 	3: "three"
 };
-function X({ session: n }) {
+function J({ session: n }) {
 	let r = t.ui, { mode: i, exposure: a, colour: o, window: s, busy: c, progress: l, status: u, failures: d } = n.store((e) => e), f = t.stores.useCatalogStore((e) => e.selectedIds);
 	t.stores.useCatalogStore((e) => e.activePhotoId);
-	let p = t.stores.useCatalogStore((e) => e.photos), m = n.referenceId(), h = m ? p.find((e) => e.id === m)?.filename ?? m : null, g = Math.max(0, f.size - (i === "reference" ? 1 : 2)), _ = f.size >= W[i], v = _ ? `${i === "reference" ? "Match" : "Smooth"} ${J(g, "photo")}` : `Select ${Y[W[i]]} or more photos`;
+	let p = t.stores.useCatalogStore((e) => e.photos), m = n.referenceId(), h = m ? p.find((e) => e.id === m)?.filename ?? m : null, g = Math.max(0, f.size - (i === "reference" ? 1 : 2)), _ = f.size >= H[i], v = _ ? `${i === "reference" ? "Match" : "Smooth"} ${K(g, "photo")}` : `Select ${q[H[i]]} or more photos`;
 	return /* @__PURE__ */ e.createElement(r.Stack, {
 		gap: 8,
 		style: { padding: 12 }
@@ -408,7 +399,7 @@ function X({ session: n }) {
 	}, "Reference: ", /* @__PURE__ */ e.createElement("span", { style: { color: r.tokens.textPrimary } }, h ?? "none")) : /* @__PURE__ */ e.createElement(r.Field, { label: "Smoothing" }, /* @__PURE__ */ e.createElement("span", { title: "How many frames each frame is averaged over. More evens out slower changes too" }, /* @__PURE__ */ e.createElement(r.Select, {
 		value: String(s),
 		onChange: (e) => n.setWindow(Number(e)),
-		options: U.map((e) => ({
+		options: V.map((e) => ({
 			value: String(e),
 			label: `${e} frames`
 		})),
@@ -435,14 +426,14 @@ function X({ session: n }) {
 }
 //#endregion
 //#region src/index.tsx
-var Z = `${H}.panel`;
-function Q(t) {
+var Y = `${B}.panel`;
+function X(t) {
 	n(t);
-	let r = q(t);
+	let r = G(t);
 	t.registerPanel({
-		id: Z,
+		id: Y,
 		title: "Consistency",
-		component: () => /* @__PURE__ */ e.createElement(X, { session: r }),
+		component: () => /* @__PURE__ */ e.createElement(J, { session: r }),
 		defaultDock: {
 			module: "library",
 			direction: "right",
@@ -453,6 +444,6 @@ function Q(t) {
 	});
 }
 //#endregion
-export { Z as PANEL_ID, Q as activate };
+export { Y as PANEL_ID, X as activate };
 
 //# sourceMappingURL=index.js.map

@@ -9,6 +9,7 @@ import type {
   ButtonProps,
   CatalogPhoto,
   DevelopParams,
+  ExifData,
   FieldProps,
   FloatCaptureOptions,
   PanelContribution,
@@ -45,6 +46,14 @@ export interface Rig {
 }
 
 const BASE = { exposure: 0, temperature: 5500, tint: 0, contrast: 0 } as unknown as DevelopParams;
+
+/** api.library.captureTimeMs for "YYYY:MM:DD HH:MM:SS" with optional sub-seconds. */
+function captureTimeMs(exif: Pick<ExifData, "dateTimeOriginal" | "subSecTimeOriginal">): number | null {
+  const m = exif.dateTimeOriginal?.match(/^(\d{4}):(\d{2}):(\d{2}) (\d{2}):(\d{2}):(\d{2})$/);
+  if (!m) return null;
+  const fraction = Number((exif.subSecTimeOriginal ?? "").slice(0, 3).padEnd(3, "0"));
+  return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) + fraction;
+}
 
 function catalogPhoto(p: FakePhoto): CatalogPhoto {
   return { id: p.id, filename: `${p.id}.NEF`, dateCreated: 0, exif: p.exif ?? {} } as unknown as CatalogPhoto;
@@ -102,6 +111,7 @@ export function fakeApi(photos: FakePhoto[]): Rig {
       set: (key: string, value: unknown) => void (settings[key] = value),
     },
     stores: { useCatalogStore: catalog, create },
+    library: { captureTimeMs },
     catalog: {
       getLook: async (id: string) => {
         const look = looks.get(id);

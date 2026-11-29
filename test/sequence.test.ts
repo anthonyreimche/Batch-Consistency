@@ -4,22 +4,9 @@
 
 import { describe, expect, it } from "vitest";
 import type { Metrics } from "../src/measure";
-import { captureTimeMs, inCaptureOrder, smoothTargets } from "../src/sequence";
+import { inCaptureOrder, smoothTargets } from "../src/sequence";
 
 const m = (lum: number, rb = 0, g = 0): Metrics => ({ lum, colour: { rb, g } });
-
-describe("captureTimeMs", () => {
-  it("reads EXIF's date and its fractional seconds", () => {
-    const a = captureTimeMs({ dateTimeOriginal: "2026:05:01 18:30:00", subSecTimeOriginal: "25" })!;
-    const b = captureTimeMs({ dateTimeOriginal: "2026:05:01 18:30:01" })!;
-    expect(b - a).toBe(750);
-  });
-
-  it("is null without a usable date", () => {
-    expect(captureTimeMs({})).toBeNull();
-    expect(captureTimeMs({ dateTimeOriginal: "soon" })).toBeNull();
-  });
-});
 
 describe("inCaptureOrder", () => {
   it("sorts by time, keeps ties in their order, and puts photos without a time last", () => {
