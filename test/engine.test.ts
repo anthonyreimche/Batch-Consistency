@@ -132,6 +132,21 @@ describe("run, matching a reference", () => {
     expect(seen.at(-1)).toEqual([8, 8]);
   });
 
+  it("counts rendering the reference as the first step", async () => {
+    const { d } = deps({
+      ref: { pixels: scene(1), look: base },
+      a: { pixels: scene(0.5), look: base },
+      b: { pixels: scene(2), look: base },
+    });
+    const seen: [number, number][] = [];
+    await run(req({ ids: ["ref", "a", "b"], referenceId: "ref", onProgress: (done, total) => seen.push([done, total]) }), d);
+    expect(seen).toEqual([
+      [1, 3],
+      [2, 3],
+      [3, 3],
+    ]);
+  });
+
   it("says so when the reference won't render", async () => {
     const { d, commit } = deps({ ref: { pixels: scene(1), look: base, broken: true }, a: { pixels: scene(1), look: base } });
     const res = await run(req({ ids: ["ref", "a"], referenceId: "ref" }), d);

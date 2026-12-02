@@ -4,15 +4,15 @@ Evens out exposure and white balance across a set of photos: an event shot as th
 
 ## Using it
 
-Select the photos in the Library and open the **Consistency** panel.
+Select the photos in the Library and open the **Batch Consistency** panel.
 
-- **Reference** matches every selected photo to one of them: the active photo when it's selected, else the first selected. Pick the photo that looks right, select the rest with it, and press **Match**.
-- **Sequence** evens out a time-lapse or a long burst against itself. The frames are put in capture order, and each is matched to the average of the frames around it. Flicker goes, and a slow change of the light, such as a sunset, stays. **Smoothing** sets how many frames each one is averaged over. The first and last frames keep their own look.
-- **Exposure** matches brightness with the Exposure slider. **White balance** matches the colour cast with Temp and Tint. Turn either off to leave that slider alone.
+- **Reference** matches every selected photo to one of them: the active photo when it's selected, else the first selected. Ctrl+click makes each photo it adds the active one, so Ctrl+click the photo that looks right last, or click it first and Shift+click to the end of a run. The **Reference** line names the photo before you press **Match**. To match to the photo you selected first instead, set **Reference photo** to "The photo selected first" in Preferences ▸ Extensions ▸ Batch Consistency.
+- **Sequence** evens out a time-lapse or a long burst against itself. The frames are put in capture order, and each is matched to the average of the frames around it. Flicker goes, and a slow change of the light, such as a sunset, stays. **Smoothing** sets how many frames each one is averaged over. The first and last frames keep their own look. Each press smooths the frames as they look then, so pressing **Smooth** again evens them out a little further, by less each time, until no frame would move by more than a fiftieth of a stop and the summary says the sequence is already even.
+- **Exposure** matches brightness with the Exposure slider. **White balance** matches the colour cast with Temp and Tint. Turn either off to leave that slider alone. With both off there is nothing to match, and the button says to turn one on.
 
 For a time-lapse whose look should change on purpose, such as a sunset graded warmer as it goes, edit a few keyframes and blend them with the **Keyframes** extension first, then smooth the result here.
 
-Each changed photo gets one undoable step, "Match exposure and colour" or "Smooth exposure and colour", in Batch Consistency's own local history. **Stop** cancels a run and changes nothing.
+Each changed photo gets one undoable step in Batch Consistency's own local history: "Match exposure and colour", or "Match exposure" or "Match colour" with one toggle off, and the same with "Smooth" for a sequence. **Stop** cancels a run and changes nothing.
 
 ## How photos are matched
 
@@ -34,6 +34,6 @@ npm install
 npm run check    # typecheck, build, then test
 ```
 
-Needs Safelight 3.2.9 (`api.library.captureTimeMs` puts a sequence in capture order; `api.catalog.getLook` and `applyParamPatches` came in 3.2.8, `api.develop.renderPhotoFloatFrame` in 3.1.0). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
+Needs Safelight 3.2.9 (`api.library.captureTimeMs` puts a sequence in capture order and `api.develop.whiteBalance` is the model Temp and Tint are solved through; `api.catalog.getLook` and `applyParamPatches` came in 3.2.8, `api.develop.renderPhotoFloatFrame` in 3.1.0). Install **Developer Tools** from the Extensions store to load it from this folder; Safelight reads `dist/index.js`.
 
 GPL-3.0-or-later.

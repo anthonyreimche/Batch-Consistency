@@ -6,16 +6,13 @@
 // EngineDeps, so this runs in tests against a simulated render.
 
 import { type Metrics } from "./measure";
-import type { DevelopParams } from "./safelight";
+import type { DevelopParams, SafelightAPI } from "./safelight";
 import { inCaptureOrder, smoothTargets } from "./sequence";
 import { solve, type Look } from "./solve";
 
 export type Mode = "reference" | "sequence";
 
-export interface StoredLook {
-  params: DevelopParams;
-  paramBag: Record<string, unknown>;
-}
+export type StoredLook = Awaited<ReturnType<SafelightAPI["catalog"]["getLook"]>>;
 
 export interface ParamPatch {
   photoId: string;
@@ -24,7 +21,7 @@ export interface ParamPatch {
 
 export interface EngineDeps {
   getLook(photoId: string): Promise<StoredLook>;
-  measure(photoId: string, params: DevelopParams, paramBag: Record<string, unknown>): Promise<Metrics | null>;
+  measure(photoId: string, params: DevelopParams, paramBag: StoredLook["paramBag"]): Promise<Metrics | null>;
   commit(patches: ParamPatch[], label: string): Promise<number>;
   nameOf(photoId: string): string;
   timeOf(photoId: string): number | null;
@@ -95,7 +92,9 @@ export async function run(req: RunRequest, deps: EngineDeps): Promise<RunResult>
   let jobs: Job[];
   let colourSkipped = false;
   let total: number;
-  // A sequence is rendered once for its targets before any frame is matched.
+  // The reference, or every frame of a sequence, is rendered for its target
+  // before any photo is matched, and the first render can wait on the develop
+  // program's build: each counts as a step.
   let steps = 0;
   let done = 0;
   const step = () => req.onProgress?.(++done, steps);
@@ -105,10 +104,11 @@ export async function run(req: RunRequest, deps: EngineDeps): Promise<RunResult>
     if (ids.length < 2 || !ref || !ids.includes(ref)) return empty(0, "Select at least two photos.");
     const others = ids.filter((id) => id !== ref);
     total = others.length;
-    steps = total;
+    steps = total + 1;
     const refLook = await deps.getLook(ref);
     const target = await measureLook(ref, refLook).catch(() => null);
     if (!target) return empty(total, `Couldn't render the reference photo, ${deps.nameOf(ref)}.`);
+    step();
     colourSkipped = req.colour && target.colour === null;
     jobs = [];
     for (const id of others) {

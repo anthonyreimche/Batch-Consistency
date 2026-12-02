@@ -1,27 +1,32 @@
-// The white balance model the colour match solves through: the White Balance
-// extension's (core's) blackbody gains, and the Temp and Tint that move a
-// photo's cast by a given amount.
+// The white balance the colour match solves through: core's model from
+// api.develop.whiteBalance, and the Temp and Tint that move a photo's cast by a
+// given amount.
 
-import { describe, expect, it } from "vitest";
-import { TEMPERATURE_MAX, TEMPERATURE_MIN, TINT_MAX, castShift, retarget, whiteBalanceGain } from "../src/wb";
+import { afterEach, describe, expect, it } from "vitest";
+import { initRuntime } from "../src/rt";
+import { castShift, retarget } from "../src/wb";
+import { coreWhiteBalance as core } from "./support/core-wb";
+import { fakeApi } from "./support/fake-api";
 
-describe("whiteBalanceGain", () => {
-  it("matches core's blackbody gains (pinned to the White Balance extension's numbers)", () => {
-    const [r, g, b] = whiteBalanceGain(8400, 7350);
-    expect(r).toBeCloseTo(1.0776595251020518, 12);
-    expect(g).toBe(1);
-    expect(b).toBeCloseTo(0.9063564761281175, 12);
+afterEach(() => initRuntime(fakeApi([]).api));
+
+describe("core's model", () => {
+  it("takes Temp's and Tint's ranges from the app", () => {
+    initRuntime(fakeApi([], { whiteBalance: { ...core, TEMPERATURE_MIN: 2500, TEMPERATURE_MAX: 12000, TINT_RANGE: 100 } }).api);
+    expect(retarget({ temperature: 5500, tint: 0 }, 5, 0).temperature).toBe(12000);
+    expect(retarget({ temperature: 5500, tint: 0 }, -5, 0).temperature).toBe(2500);
+    expect(retarget({ temperature: 5500, tint: 0 }, 0, -2).tint).toBe(100);
+  });
+
+  it("moves green by the app's Tint gain", () => {
+    initRuntime(fakeApi([], { whiteBalance: { ...core, tintGain: (tint: number) => 1 - tint / 100 } }).api);
+    expect(castShift({ temperature: 5500, tint: 0 }, { temperature: 5500, tint: 20 }).g).toBeCloseTo(Math.log(0.8), 12);
   });
 });
 
 describe("castShift", () => {
-  // Core's shader: blackbody gains over the as-shot light, normalized to green,
-  // then green times 1 - tint/150 · 0.6.
-  const gains = (kelvin: number, tint: number, asShot: number) => {
-    const [r, , b] = whiteBalanceGain(kelvin, asShot);
-    return [r, 1 - (tint / 150) * 0.6, b];
-  };
-  const cast = ([r, g, b]: number[]) => ({ rb: Math.log(r / b), g: Math.log(g / Math.sqrt(r * b)) });
+  const gains = (kelvin: number, tint: number, asShot: number) => core.gains(kelvin, tint, asShot, 1);
+  const cast = ([r, g, b]: readonly number[]) => ({ rb: Math.log(r / b), g: Math.log(g / Math.sqrt(r * b)) });
 
   it.each([
     { from: { temperature: 5500, tint: 0 }, to: { temperature: 3200, tint: 20 }, asShot: 5000 },
@@ -54,9 +59,9 @@ describe("retarget", () => {
   });
 
   it("keeps Temp and Tint on their sliders' ranges", () => {
-    expect(retarget({ temperature: 48000, tint: 0 }, 5, 0).temperature).toBe(TEMPERATURE_MAX);
-    expect(retarget({ temperature: 2100, tint: 0 }, -5, 0).temperature).toBe(TEMPERATURE_MIN);
-    expect(retarget({ temperature: 5500, tint: 140 }, 0, -2).tint).toBe(TINT_MAX);
+    expect(retarget({ temperature: 48000, tint: 0 }, 5, 0).temperature).toBe(core.TEMPERATURE_MAX);
+    expect(retarget({ temperature: 2100, tint: 0 }, -5, 0).temperature).toBe(core.TEMPERATURE_MIN);
+    expect(retarget({ temperature: 5500, tint: 140 }, 0, -2).tint).toBe(core.TINT_RANGE);
   });
 
   it("leaves Temp exactly as it was when only Tint needs to move", () => {

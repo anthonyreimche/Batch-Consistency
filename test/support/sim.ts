@@ -6,20 +6,15 @@
 
 import type { FloatFrame } from "../../src/safelight";
 import type { Look } from "../../src/solve";
-import { whiteBalanceGain } from "../../src/wb";
+import { coreWhiteBalance } from "./core-wb";
 
 export type Rgb = readonly [number, number, number];
-
-const luma = ([r, g, b]: Rgb) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
 
 /** Shoulder x / (1 + x) scaled so mid grey stays put. */
 const shoulder = (x: number) => (1.18 * x) / (1 + x);
 
 export function renderScene(scene: readonly Rgb[], look: Look, asShot = 5500): FloatFrame {
-  const [wr, , wb] = whiteBalanceGain(look.temperature, asShot);
-  const wg = 1 - (look.tint / 150) * 0.6;
-  const norm = luma([wr, wg, wb]);
-  const gain: Rgb = [wr / norm, wg / norm, wb / norm];
+  const gain = coreWhiteBalance.gains(look.temperature, look.tint, asShot, 2);
   const scale = 2 ** look.exposure;
   const data = new Float32Array(scene.length * 4);
   scene.forEach((px, i) => {
