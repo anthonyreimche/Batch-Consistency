@@ -1,0 +1,30 @@
+{
+  "Match {count} photos": {
+    "one": "Match {count} photo",
+    "other": "Match {count} photos"
+  },
+  "Smooth {count} photos": {
+    "one": "Smooth {count} photo",
+    "other": "Smooth {count} photos"
+  },
+  "{count} frames": {
+    "one": "{count} frame",
+    "other": "{count} frames"
+  },
+  "Matched {count} photos to {name}.": {
+    "one": "Matched {count} photo to {name}.",
+    "other": "Matched {count} photos to {name}."
+  },
+  "Smoothed {count} photos.": {
+    "one": "Smoothed {count} photo.",
+    "other": "Smoothed {count} photos."
+  },
+  "{count} photos reached the end of a slider before matching.": {
+    "one": "{count} photo reached the end of a slider before matching.",
+    "other": "{count} photos reached the end of a slider before matching."
+  },
+  "{count} couldn't be matched.": {
+    "one": "{count} couldn't be matched.",
+    "other": "{count} couldn't be matched."
+  }
+}

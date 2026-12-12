@@ -75,34 +75,40 @@ export interface Session {
   setWindow(frames: number): void;
 }
 
-// A no-break space ties each count to its word: a wrapped summary never ends a
-// line on a lone number.
-const NBSP = "\u00a0";
-const plural = (n: number, one: string) => `${n}${NBSP}${one}${n === 1 ? "" : "s"}`;
+type Translate = SafelightAPI["i18n"]["t"];
 
-function summary(res: RunResult, mode: Mode, referenceName: string): string {
+// Each count is tied to its word by a no-break space in the locale files, so
+// a wrapped summary never ends a line on a lone number.
+export function summary(res: RunResult, mode: Mode, referenceName: string, t: Translate): string {
+  if (res.errorMessage) return t(res.errorMessage.key, res.errorMessage.values);
   if (res.error) return res.error;
-  if (res.cancelled) return "Stopped. Nothing was changed.";
+  if (res.cancelled) return t("Stopped. Nothing was changed.");
   const nothingRan = res.failures.length >= res.total;
   const allMatch = res.changed === 0 && !res.unsettled && !res.failures.length;
+  const name = referenceName;
   const parts = [
     nothingRan
-      ? "No photos were matched."
+      ? t("No photos were matched.")
       : res.changed > 0
       ? mode === "reference"
-        ? `Matched ${plural(res.changed, "photo")} to ${referenceName}.`
-        : `Smoothed ${plural(res.changed, "photo")}.`
+        ? t("Matched {count} photos to {name}.", { count: res.changed, name })
+        : t("Smoothed {count} photos.", { count: res.changed })
       : !allMatch
-      ? "Nothing was changed."
+      ? t("Nothing was changed.")
       : mode === "reference"
-        ? `Every photo already matches ${referenceName}.`
-        : "The sequence is already even.",
+        ? t("Every photo already matches {name}.", { name })
+        : t("The sequence is already even."),
   ];
-  if (res.colourSkipped) parts.push(`The colour of ${referenceName} couldn't be read, so white balance was left alone.`);
-  if (res.unsettled) parts.push(`${plural(res.unsettled, "photo")} reached the end of a slider before matching.`);
-  if (res.failures.length) parts.push(`${res.failures.length}${NBSP}couldn't be matched.`);
+  if (res.colourSkipped) parts.push(t("The colour of {name} couldn't be read, so white balance was left alone.", { name }));
+  if (res.unsettled) parts.push(t("{count} photos reached the end of a slider before matching.", { count: res.unsettled }));
+  if (res.failures.length) parts.push(t("{count} couldn't be matched.", { count: res.failures.length }));
   return parts.join(" ");
 }
+
+/** A failure's reason is the engine's or core's English; one the locale
+ *  files know is shown in the language in use. */
+export const translatedFailures = (failures: readonly Failure[], t: Translate): Failure[] =>
+  failures.map((f) => ({ ...f, reason: t(f.reason) }));
 
 const needsAttention = (res: RunResult) => Boolean(res.error || res.failures.length || res.unsettled || res.colourSkipped);
 
@@ -176,7 +182,7 @@ export function createSession(api: SafelightAPI): Session {
   });
 
   const report = (status: string, statusName: string | null, failures: Failure[], tone: NoticeTone, started: Context) => {
-    if (sameContext(started, catalog.getState())) store.setState({ status, statusName, failures });
+    if (sameContext(started, catalog.getState())) store.setState({ status, statusName, failures: translatedFailures(failures, api.i18n.t) });
     else api.ui.notify({ message: status, tone });
   };
 
@@ -213,9 +219,9 @@ export function createSession(api: SafelightAPI): Session {
           deps,
         );
         const refName = ref ? nameOf(ref) : null;
-        report(summary(res, mode, refName ?? ""), refName, res.failures, needsAttention(res) ? "warning" : "info", started);
+        report(summary(res, mode, refName ?? "", api.i18n.t), refName, res.failures, needsAttention(res) ? "warning" : "info", started);
       } catch (error) {
-        report(`The run failed: ${error instanceof Error ? error.message : String(error)}`, null, [], "error", started);
+        report(api.i18n.t("The run failed: {reason}", { reason: error instanceof Error ? error.message : String(error) }), null, [], "error", started);
       } finally {
         abort = null;
         store.setState({ busy: false, progress: null, runReferenceId: null, statusModule: api.navigation.current() });

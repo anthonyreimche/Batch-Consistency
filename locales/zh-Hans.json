@@ -1,0 +1,65 @@
+{
+  "Batch Consistency": "批量一致性",
+  "Reference photo": "参考照片",
+  "The active photo": "当前照片",
+  "The photo selected first": "最先选中的照片",
+  "Reference": "参考",
+  "Sequence": "序列",
+  "Match every selected photo to one of them: the active photo when it's selected, else the first selected": "将每张选中的照片匹配到其中一张：当前照片（若已选中），否则为最先选中的照片",
+  "Match every selected photo to one of them: the photo selected first": "将每张选中的照片匹配到其中一张：最先选中的照片",
+  "The active photo when it's selected, else the first selected": "当前照片（若已选中），否则为最先选中的照片",
+  "Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays": "按拍摄顺序以自身为基准平滑延时或连拍：闪烁消失，缓慢的光线变化保留",
+  "Exposure": "曝光",
+  "White balance": "白平衡",
+  "Match brightness with the Exposure slider": "用曝光滑块匹配亮度",
+  "Match the colour cast with Temp and Tint": "用色温和色调匹配色偏",
+  "Reference: {name}": "参考：{name}",
+  "none": "无",
+  "Smoothing": "平滑",
+  "Matching": "匹配中",
+  "{count} frames": {
+    "other": "{count} 帧"
+  },
+  "How many frames each frame is averaged over. More evens out slower changes too": "每帧取平均的帧数。越多也会平滑较慢的变化",
+  "Stop": "停止",
+  "Stop and change nothing": "停止且不做任何更改",
+  "Select two or more photos": "请选择两张或更多照片",
+  "Select three or more photos": "请选择三张或更多照片",
+  "Match {count} photos": {
+    "other": "匹配 {count} 张照片"
+  },
+  "Smooth {count} photos": {
+    "other": "平滑 {count} 张照片"
+  },
+  "Turn on Exposure or White balance": "请开启曝光或白平衡",
+  "Exposure and White balance are both off, so there is nothing to match": "曝光和白平衡都已关闭，没有可匹配的内容",
+  "Exposure and White balance are both off, so there is nothing to smooth": "曝光和白平衡都已关闭，没有可平滑的内容",
+  "Each photo gets one undoable step": "每张照片各得到一个可撤销的步骤",
+  "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are": "每张照片各得到一个可撤销的步骤。首帧和末帧锚定序列并保持不变",
+  "{name}: {reason}": "{name}：{reason}",
+  "Stopped. Nothing was changed.": "已停止。未做任何更改。",
+  "No photos were matched.": "没有照片被匹配。",
+  "Matched {count} photos to {name}.": {
+    "other": "已将 {count} 张照片匹配到 {name}。"
+  },
+  "Smoothed {count} photos.": {
+    "other": "已平滑 {count} 张照片。"
+  },
+  "Nothing was changed.": "未做任何更改。",
+  "Every photo already matches {name}.": "所有照片已与 {name} 匹配。",
+  "The sequence is already even.": "序列已经均匀。",
+  "The colour of {name} couldn't be read, so white balance was left alone.": "无法读取 {name} 的颜色，因此未更改白平衡。",
+  "{count} photos reached the end of a slider before matching.": {
+    "other": "{count} 张照片在匹配前已到达滑块的尽头。"
+  },
+  "{count} couldn't be matched.": {
+    "other": "{count} 张无法匹配。"
+  },
+  "The run failed: {reason}": "运行失败：{reason}",
+  "Choose exposure, colour or both.": "请选择曝光、颜色或两者。",
+  "Select at least two photos.": "请至少选择两张照片。",
+  "Select at least three photos for a sequence.": "序列请至少选择三张照片。",
+  "Couldn't render the reference photo, {name}.": "无法渲染参考照片 {name}。",
+  "Couldn't render the photo to measure it.": "无法渲染照片以进行测量。",
+  "Unknown error": "未知错误"
+}

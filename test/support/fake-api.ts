@@ -26,6 +26,7 @@ import type {
   WhiteBalanceModel,
 } from "../../src/safelight";
 import { EXTENSION_ID } from "../../src/session";
+import en from "../../locales/en.json";
 import { coreWhiteBalance } from "./core-wb";
 import { renderScene, type Rgb } from "./sim";
 
@@ -54,6 +55,23 @@ export interface Rig {
   lookOf(id: string): DevelopParams;
   /** Hold every render until the returned function is called. */
   hold(): () => void;
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
+}
+
+/** A locale file's message: text, or plural forms picked by `count`. */
+export type Message = string | Readonly<{ other: string } & Partial<Record<string, string>>>;
+
+/** Fills `{name}` placeholders and picks a plural form the way core does. */
+function format(message: Message, values: Readonly<Record<string, string | number>> | undefined, language: string): string {
+  const count = values?.count;
+  const text =
+    typeof message === "string"
+      ? message
+      : typeof count === "number"
+        ? (message[`=${count}`] ?? message[new Intl.PluralRules(language).select(count)] ?? message.other)
+        : message.other;
+  return text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 }
 
 const BASE = { exposure: 0, temperature: 5500, tint: 0, contrast: 0 } as unknown as DevelopParams;
@@ -73,9 +91,19 @@ function catalogPhoto(p: FakePhoto): CatalogPhoto {
 export interface FakeOptions {
   /** Core's white-balance model; the stand-in with core's numbers by default. */
   whiteBalance?: WhiteBalanceModel;
+  language?: string;
+  /** The language's locale file; a key it lacks falls back to en.json, then to the key. */
+  messages?: Readonly<Record<string, Message>>;
 }
 
 export function fakeApi(photos: FakePhoto[], options: FakeOptions = {}): Rig {
+  const { language = "en", messages = {} } = options;
+  const asked = new Set<string>();
+  const english: Readonly<Record<string, Message>> = en;
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return format(messages[key] ?? english[key] ?? key, values, language);
+  };
   const panels: PanelContribution[] = [];
   const settingsSections: SettingsContribution[] = [];
   const settingsListeners = new Set<(key: string, value: unknown) => void>();
@@ -139,6 +167,13 @@ export function fakeApi(photos: FakePhoto[], options: FakeOptions = {}): Rig {
     version: 1,
     extensionId: EXTENSION_ID,
     react: React,
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
+    },
     registerPanel: (c: PanelContribution) => void panels.push(c),
     registerSettings: (c: SettingsContribution) => void settingsSections.push(c),
     settings: {
@@ -211,6 +246,7 @@ export function fakeApi(photos: FakePhoto[], options: FakeOptions = {}): Rig {
     goTo: (module) => navigation.setState({ module }),
     select: (ids, active = null) => catalog.setState({ selectedIds: new Set(ids), activePhotoId: active }),
     lookOf: (id) => looks.get(id)!.params,
+    asked,
     hold: () => {
       let release!: () => void;
       gate.promise = new Promise<void>((resolve) => (release = resolve));

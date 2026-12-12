@@ -119,28 +119,35 @@ var C = (e) => (e instanceof Error ? e.message : String(e)) || "Unknown error", 
 	tint: e.tint
 });
 function E(e, t) {
+	let n = t?.key.replace(/\{(\w+)\}/g, (e, n) => t.values?.[n] ?? e);
 	return {
 		changed: 0,
 		total: e,
 		failures: [],
 		cancelled: !1,
 		unsettled: 0,
-		...t ? { error: t } : {}
+		...t ? {
+			error: n,
+			errorMessage: t
+		} : {}
 	};
 }
 async function D(e, t) {
-	if (!e.exposure && !e.colour) return E(0, "Choose exposure, colour or both.");
+	if (!e.exposure && !e.colour) return E(0, { key: "Choose exposure, colour or both." });
 	let n = [...new Set(e.ids)], i = [], o = (e, n) => i.push({
 		filename: t.nameOf(e),
 		reason: C(n)
 	}), s = (e, n) => t.measure(e, n.params, n.paramBag), c, l = !1, u, d = 0, f = 0, p = () => e.onProgress?.(++f, d);
 	if (e.mode === "reference") {
 		let r = e.referenceId;
-		if (n.length < 2 || !r || !n.includes(r)) return E(0, "Select at least two photos.");
+		if (n.length < 2 || !r || !n.includes(r)) return E(0, { key: "Select at least two photos." });
 		let i = n.filter((e) => e !== r);
 		u = i.length, d = u + 1;
 		let a = await s(r, await t.getLook(r)).catch(() => null);
-		if (!a) return E(u, `Couldn't render the reference photo, ${t.nameOf(r)}.`);
+		if (!a) return E(u, {
+			key: "Couldn't render the reference photo, {name}.",
+			values: { name: t.nameOf(r) }
+		});
 		p(), l = e.colour && a.colour === null, c = [];
 		for (let e of i) try {
 			c.push({
@@ -152,7 +159,7 @@ async function D(e, t) {
 			o(e, t);
 		}
 	} else {
-		if (n.length < 3) return E(0, "Select at least three photos for a sequence.");
+		if (n.length < 3) return E(0, { key: "Select at least three photos for a sequence." });
 		let l = r(n, t.timeOf);
 		u = l.length, d = 2 * u;
 		let m = [];
@@ -226,16 +233,16 @@ async function D(e, t) {
 }
 //#endregion
 //#region src/measure.ts
-var O = 2 ** -12, ee = .98, k = .01, A = 8, j = .02;
-function M(e) {
+var O = 2 ** -12, k = .98, A = .01, j = 8, M = .02;
+function N(e) {
 	let t = e.width * e.height;
 	if (t === 0) return null;
 	let { data: n } = e, r = 0, i = 0, a = 0, o = 0, s = 0;
 	for (let e = 0; e < t; e++) {
 		let t = n[e * 4], c = n[e * 4 + 1], l = n[e * 4 + 2], u = .2126 * t + .7152 * c + .0722 * l;
-		r += Math.log2(Math.max(u, O)), u > k && Math.max(t, c, l) < ee && Math.min(t, c, l) > 0 && (i += t, a += c, o += l, s++);
+		r += Math.log2(Math.max(u, O)), u > A && Math.max(t, c, l) < k && Math.min(t, c, l) > 0 && (i += t, a += c, o += l, s++);
 	}
-	let c = s >= Math.max(A, t * j);
+	let c = s >= Math.max(j, t * M);
 	return {
 		lum: r / t,
 		colour: c ? {
@@ -246,20 +253,20 @@ function M(e) {
 }
 //#endregion
 //#region src/session.ts
-var N = "batch-consistency", P = [
+var P = "batch-consistency", F = [
 	3,
 	5,
 	7,
 	9,
 	15,
 	25
-], F = {
+], I = {
 	reference: 2,
 	sequence: 3
-}, I = {
+}, L = {
 	active: "the active photo when it's selected, else the first selected",
 	first: "the photo selected first"
-}, L = [{
+}, R = [{
 	key: "reference",
 	label: "Reference photo",
 	type: "select",
@@ -271,21 +278,28 @@ var N = "batch-consistency", P = [
 		value: "first",
 		label: "The photo selected first"
 	}]
-}], R = (e) => e === "first" ? "first" : "active", z = "\xA0", B = (e, t) => `${e}${z}${t}${e === 1 ? "" : "s"}`;
-function V(e, t, n) {
+}], z = (e) => e === "first" ? "first" : "active";
+function B(e, t, n, r) {
+	if (e.errorMessage) return r(e.errorMessage.key, e.errorMessage.values);
 	if (e.error) return e.error;
-	if (e.cancelled) return "Stopped. Nothing was changed.";
-	let r = e.failures.length >= e.total, i = e.changed === 0 && !e.unsettled && !e.failures.length, a = [r ? "No photos were matched." : e.changed > 0 ? t === "reference" ? `Matched ${B(e.changed, "photo")} to ${n}.` : `Smoothed ${B(e.changed, "photo")}.` : i ? t === "reference" ? `Every photo already matches ${n}.` : "The sequence is already even." : "Nothing was changed."];
-	return e.colourSkipped && a.push(`The colour of ${n} couldn't be read, so white balance was left alone.`), e.unsettled && a.push(`${B(e.unsettled, "photo")} reached the end of a slider before matching.`), e.failures.length && a.push(`${e.failures.length}${z}couldn't be matched.`), a.join(" ");
+	if (e.cancelled) return r("Stopped. Nothing was changed.");
+	let i = e.failures.length >= e.total, a = e.changed === 0 && !e.unsettled && !e.failures.length, o = n, s = [i ? r("No photos were matched.") : e.changed > 0 ? t === "reference" ? r("Matched {count} photos to {name}.", {
+		count: e.changed,
+		name: o
+	}) : r("Smoothed {count} photos.", { count: e.changed }) : a ? t === "reference" ? r("Every photo already matches {name}.", { name: o }) : r("The sequence is already even.") : r("Nothing was changed.")];
+	return e.colourSkipped && s.push(r("The colour of {name} couldn't be read, so white balance was left alone.", { name: o })), e.unsettled && s.push(r("{count} photos reached the end of a slider before matching.", { count: e.unsettled })), e.failures.length && s.push(r("{count} couldn't be matched.", { count: e.failures.length })), s.join(" ");
 }
-var H = (e) => !!(e.error || e.failures.length || e.unsettled || e.colourSkipped), U = (e, t) => e.activePhotoId === t.activePhotoId && e.selectedIds.size === t.selectedIds.size && [...e.selectedIds].every((e) => t.selectedIds.has(e));
+var V = (e, t) => e.map((e) => ({
+	...e,
+	reason: t(e.reason)
+})), H = (e) => !!(e.error || e.failures.length || e.unsettled || e.colourSkipped), U = (e, t) => e.activePhotoId === t.activePhotoId && e.selectedIds.size === t.selectedIds.size && [...e.selectedIds].every((e) => t.selectedIds.has(e));
 function W(e) {
 	let t = e.stores.useCatalogStore, n = (t, n) => e.settings.get(t, n), r = e.stores.create()(() => ({
 		mode: n("mode", "reference") === "sequence" ? "sequence" : "reference",
 		exposure: n("exposure", !0),
 		colour: n("colour", !0),
 		window: n("window", 7),
-		referenceRule: R(n("reference", "active")),
+		referenceRule: z(n("reference", "active")),
 		busy: !1,
 		progress: null,
 		runReferenceId: null,
@@ -300,7 +314,7 @@ function W(e) {
 				point: "output",
 				paramBag: r
 			});
-			return i ? M(i) : null;
+			return i ? N(i) : null;
 		},
 		commit: (t, n) => e.catalog.applyParamPatches(t, n),
 		nameOf: o,
@@ -325,14 +339,14 @@ function W(e) {
 		!r.getState().busy && !U(e, t) && l();
 	}), e.settings.onChange((e, t) => {
 		if (e !== "reference") return;
-		let n = R(t);
+		let n = z(t);
 		n !== r.getState().referenceRule && (r.setState({ referenceRule: n }), r.getState().busy || l());
 	});
 	let u = (n, i, a, o, s) => {
 		U(s, t.getState()) ? r.setState({
 			status: n,
 			statusName: i,
-			failures: a
+			failures: V(a, e.i18n.t)
 		}) : e.ui.notify({
 			message: n,
 			tone: o
@@ -359,7 +373,7 @@ function W(e) {
 				statusModule: null
 			});
 			try {
-				let e = await D({
+				let c = await D({
 					mode: n,
 					ids: [...t.getState().selectedIds],
 					referenceId: f ?? void 0,
@@ -371,10 +385,10 @@ function W(e) {
 						done: e,
 						total: t
 					} })
-				}, s), c = f ? o(f) : null;
-				u(V(e, n, c ?? ""), c, e.failures, H(e) ? "warning" : "info", h);
-			} catch (e) {
-				u(`The run failed: ${e instanceof Error ? e.message : String(e)}`, null, [], "error", h);
+				}, s), p = f ? o(f) : null;
+				u(B(c, n, p ?? "", e.i18n.t), p, c.failures, H(c) ? "warning" : "info", h);
+			} catch (t) {
+				u(e.i18n.t("The run failed: {reason}", { reason: t instanceof Error ? t.message : String(t) }), null, [], "error", h);
 			} finally {
 				i = null, r.setState({
 					busy: !1,
@@ -394,9 +408,18 @@ function W(e) {
 }
 //#endregion
 //#region src/Panel.tsx
-var G = (e, t) => `${e} ${t}${e === 1 ? "" : "s"}`, K = {
-	2: "two",
-	3: "three"
+var G = {
+	2: "Select two or more photos",
+	3: "Select three or more photos"
+}, K = {
+	active: {
+		mode: `Match every selected photo to one of them: ${L.active}`,
+		readout: L.active.charAt(0).toUpperCase() + L.active.slice(1)
+	},
+	first: {
+		mode: `Match every selected photo to one of them: ${L.first}`,
+		readout: L.first.charAt(0).toUpperCase() + L.first.slice(1)
+	}
 }, q = {
 	display: "inline-block",
 	maxWidth: "100%",
@@ -416,7 +439,7 @@ function X(e, t, n) {
 	let i = n();
 	return e.style.cssText = r, i;
 }
-function te(e, t, n) {
+function ee(e, t, n) {
 	if (X(e, {
 		display: "inline-block",
 		maxWidth: "none",
@@ -432,7 +455,7 @@ function Z({ text: t, children: n = t }) {
 		if (!e || !t) return;
 		let n = () => {
 			let n = getComputedStyle(t), r = t.clientWidth - parseFloat(n.paddingLeft || "0") - parseFloat(n.paddingRight || "0");
-			r > 0 && a(te(e, t, r));
+			r > 0 && a(ee(e, t, r));
 		};
 		n();
 		let i = new ResizeObserver(n);
@@ -453,10 +476,10 @@ function Q(t, n) {
 		}), t.slice(i.length)];
 	})];
 }
-function ne({ session: n }) {
+function te({ session: n }) {
 	let r = t.ui, { mode: i, exposure: a, colour: o, window: s, referenceRule: c, busy: l, progress: u, runReferenceId: d, status: f, statusName: p, failures: m, statusModule: h } = n.store((e) => e), g = t.stores.useCatalogStore((e) => e.selectedIds);
 	t.stores.useCatalogStore((e) => e.activePhotoId);
-	let _ = t.stores.useCatalogStore((e) => e.photos), v = t.navigation.useCurrent();
+	let _ = t.stores.useCatalogStore((e) => e.photos), v = t.navigation.useCurrent(), y = t.i18n.useT();
 	e.useEffect(() => {
 		h && h !== v && n.clearResult();
 	}, [
@@ -464,7 +487,7 @@ function ne({ session: n }) {
 		h,
 		n
 	]);
-	let y = l ? d : n.referenceId(), b = y ? _.find((e) => e.id === y)?.filename ?? y : "none", x = Math.max(0, g.size - (i === "reference" ? 1 : 2)), S = g.size >= F[i], C = i === "reference" ? "Match" : "Smooth", w = a || o, T = S ? w ? `${C} ${G(x, "photo")}` : "Turn on Exposure or White balance" : `Select ${K[F[i]]} or more photos`, E = w ? i === "reference" ? "Each photo gets one undoable step" : "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are" : `Exposure and White balance are both off, so there is nothing to ${C.toLowerCase()}`, D = I[c];
+	let b = l ? d : n.referenceId(), x = b ? _.find((e) => e.id === b)?.filename ?? b : y("none"), S = Math.max(0, g.size - (i === "reference" ? 1 : 2)), C = g.size >= I[i], w = a || o, T = C ? w ? y(i === "reference" ? "Match {count} photos" : "Smooth {count} photos", { count: S }) : y("Turn on Exposure or White balance") : y(G[I[i]]), E = y(w ? i === "reference" ? "Each photo gets one undoable step" : "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are" : i === "reference" ? "Exposure and White balance are both off, so there is nothing to match" : "Exposure and White balance are both off, so there is nothing to smooth"), D = K[c], [O, k = ""] = y("Reference: {name}").split("{name}");
 	return /* @__PURE__ */ e.createElement(r.Stack, {
 		gap: 8,
 		style: { padding: 12 }
@@ -474,68 +497,71 @@ function ne({ session: n }) {
 		disabled: l,
 		options: [{
 			value: "reference",
-			label: "Reference",
-			title: `Match every selected photo to one of them: ${D}`
+			label: y("Reference"),
+			title: y(D.mode)
 		}, {
 			value: "sequence",
-			label: "Sequence",
-			title: "Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays"
+			label: y("Sequence"),
+			title: y("Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays")
 		}]
 	}), /* @__PURE__ */ e.createElement(r.Stack, { gap: 6 }, /* @__PURE__ */ e.createElement(r.Toggle, {
 		checked: a,
 		onChange: n.setExposure,
 		disabled: l,
-		label: "Exposure",
-		ariaLabel: "Exposure",
-		title: "Match brightness with the Exposure slider"
+		label: y("Exposure"),
+		ariaLabel: y("Exposure"),
+		title: y("Match brightness with the Exposure slider")
 	}), /* @__PURE__ */ e.createElement(r.Toggle, {
 		checked: o,
 		onChange: n.setColour,
 		disabled: l,
-		label: "White balance",
-		ariaLabel: "White balance",
-		title: "Match the colour cast with Temp and Tint"
+		label: y("White balance"),
+		ariaLabel: y("White balance"),
+		title: y("Match the colour cast with Temp and Tint")
 	})), i === "reference" ? /* @__PURE__ */ e.createElement(r.Text, {
 		tone: "muted",
-		title: D.charAt(0).toUpperCase() + D.slice(1)
-	}, "Reference:", " ", /* @__PURE__ */ e.createElement(Z, { text: b }, /* @__PURE__ */ e.createElement(r.Text, null, b))) : /* @__PURE__ */ e.createElement(r.Field, { label: "Smoothing" }, /* @__PURE__ */ e.createElement(r.Select, {
+		title: y(D.readout)
+	}, O, /* @__PURE__ */ e.createElement(Z, { text: x }, /* @__PURE__ */ e.createElement(r.Text, null, x)), k) : /* @__PURE__ */ e.createElement(r.Field, { label: y("Smoothing") }, /* @__PURE__ */ e.createElement(r.Select, {
 		value: String(s),
 		onChange: (e) => n.setWindow(Number(e)),
-		options: P.map((e) => ({
+		options: F.map((e) => ({
 			value: String(e),
-			label: `${e} frames`
+			label: y("{count} frames", { count: e })
 		})),
 		disabled: l,
-		title: "How many frames each frame is averaged over. More evens out slower changes too"
+		title: y("How many frames each frame is averaged over. More evens out slower changes too")
 	})), l ? /* @__PURE__ */ e.createElement(r.Row, { gap: 8 }, /* @__PURE__ */ e.createElement(r.ProgressBar, {
 		indeterminate: !u?.done,
 		value: u ? u.done / Math.max(1, u.total) : 0,
-		label: i === "reference" ? "Matching" : "Smoothing"
+		label: y(i === "reference" ? "Matching" : "Smoothing")
 	}), /* @__PURE__ */ e.createElement(r.Button, {
 		size: "sm",
 		onClick: n.stop,
-		title: "Stop and change nothing"
-	}, "Stop")) : /* @__PURE__ */ e.createElement(r.Button, {
+		title: y("Stop and change nothing")
+	}, y("Stop"))) : /* @__PURE__ */ e.createElement(r.Button, {
 		full: !0,
 		variant: "primary",
-		disabled: !S || !w,
+		disabled: !C || !w,
 		onClick: () => void n.run(),
 		title: E
 	}, T), f && /* @__PURE__ */ e.createElement(r.Text, { tone: "muted" }, Q(f, p)), m.length > 0 && /* @__PURE__ */ e.createElement(r.Stack, { gap: 2 }, m.map((t, n) => /* @__PURE__ */ e.createElement(r.Text, {
 		key: n,
 		tone: "muted"
-	}, Q(`${t.filename}: ${t.reason}`, t.filename)))));
+	}, Q(y("{name}: {reason}", {
+		name: t.filename,
+		reason: t.reason
+	}), t.filename)))));
 }
 //#endregion
 //#region src/index.tsx
-var $ = `${N}.panel`;
-function re(t) {
+var $ = `${P}.panel`;
+function ne(t) {
 	n(t);
 	let r = W(t);
 	t.registerPanel({
 		id: $,
 		title: "Batch Consistency",
-		component: () => /* @__PURE__ */ e.createElement(ne, { session: r }),
+		component: () => /* @__PURE__ */ e.createElement(te, { session: r }),
 		defaultDock: {
 			module: "library",
 			direction: "right",
@@ -550,10 +576,10 @@ function re(t) {
 			"match",
 			"active photo"
 		],
-		fields: L
+		fields: R
 	});
 }
 //#endregion
-export { $ as PANEL_ID, re as activate };
+export { $ as PANEL_ID, ne as activate };
 
 //# sourceMappingURL=index.js.map

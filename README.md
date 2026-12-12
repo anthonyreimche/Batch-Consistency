@@ -27,6 +27,10 @@ Matching the colour cast assumes the photos show similar scenes. A photo filled 
 
 A photo that would need a slider past its end is set to the end and counted in the summary. A photo that can't be rendered is listed by name and left unchanged.
 
+## Languages
+
+From 1.1.0, on Safelight 3.2.11 or newer, the panel, its summaries and Preferences ▸ Batch Consistency follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text; `locales/en.json` holds only the English plural forms. Undo's step names stay in English, because they are saved with the edit.
+
 ## Install and develop
 
 ```bash

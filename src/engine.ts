@@ -60,6 +60,14 @@ export interface RunResult {
   colourSkipped?: boolean;
   /** Why the run didn't start, or stopped before matching anything. */
   error?: string;
+  /** The error as the locale files key it: its English with `{name}` left
+   *  to fill, and the name. */
+  errorMessage?: ErrorMessage;
+}
+
+export interface ErrorMessage {
+  key: string;
+  values?: Readonly<Record<string, string>>;
 }
 
 export function labelFor(mode: Mode, exposure: boolean, colour: boolean): string {
@@ -78,12 +86,13 @@ interface Job {
   first?: Metrics;
 }
 
-function empty(total: number, error?: string): RunResult {
-  return { changed: 0, total, failures: [], cancelled: false, unsettled: 0, ...(error ? { error } : {}) };
+function empty(total: number, error?: ErrorMessage): RunResult {
+  const filled = error?.key.replace(/\{(\w+)\}/g, (token, name: string) => error.values?.[name] ?? token);
+  return { changed: 0, total, failures: [], cancelled: false, unsettled: 0, ...(error ? { error: filled, errorMessage: error } : {}) };
 }
 
 export async function run(req: RunRequest, deps: EngineDeps): Promise<RunResult> {
-  if (!req.exposure && !req.colour) return empty(0, "Choose exposure, colour or both.");
+  if (!req.exposure && !req.colour) return empty(0, { key: "Choose exposure, colour or both." });
   const ids = [...new Set(req.ids)];
   const failures: Failure[] = [];
   const fail = (id: string, e: unknown) => failures.push({ filename: deps.nameOf(id), reason: reasonOf(e) });
@@ -101,13 +110,13 @@ export async function run(req: RunRequest, deps: EngineDeps): Promise<RunResult>
 
   if (req.mode === "reference") {
     const ref = req.referenceId;
-    if (ids.length < 2 || !ref || !ids.includes(ref)) return empty(0, "Select at least two photos.");
+    if (ids.length < 2 || !ref || !ids.includes(ref)) return empty(0, { key: "Select at least two photos." });
     const others = ids.filter((id) => id !== ref);
     total = others.length;
     steps = total + 1;
     const refLook = await deps.getLook(ref);
     const target = await measureLook(ref, refLook).catch(() => null);
-    if (!target) return empty(total, `Couldn't render the reference photo, ${deps.nameOf(ref)}.`);
+    if (!target) return empty(total, { key: "Couldn't render the reference photo, {name}.", values: { name: deps.nameOf(ref) } });
     step();
     colourSkipped = req.colour && target.colour === null;
     jobs = [];
@@ -119,7 +128,7 @@ export async function run(req: RunRequest, deps: EngineDeps): Promise<RunResult>
       }
     }
   } else {
-    if (ids.length < 3) return empty(0, "Select at least three photos for a sequence.");
+    if (ids.length < 3) return empty(0, { key: "Select at least three photos for a sequence." });
     const ordered = inCaptureOrder(ids, deps.timeOf);
     total = ordered.length;
     steps = 2 * total;

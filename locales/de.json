@@ -1,0 +1,72 @@
+{
+  "Batch Consistency": "Serienangleichung",
+  "Reference photo": "Referenzfoto",
+  "The active photo": "Das aktive Foto",
+  "The photo selected first": "Das zuerst ausgewählte Foto",
+  "Reference": "Referenz",
+  "Sequence": "Sequenz",
+  "Match every selected photo to one of them: the active photo when it's selected, else the first selected": "Gleicht jedes ausgewählte Foto an eines von ihnen an: das aktive Foto, wenn es ausgewählt ist, sonst das zuerst ausgewählte",
+  "Match every selected photo to one of them: the photo selected first": "Gleicht jedes ausgewählte Foto an eines von ihnen an: das zuerst ausgewählte Foto",
+  "The active photo when it's selected, else the first selected": "Das aktive Foto, wenn es ausgewählt ist, sonst das zuerst ausgewählte",
+  "Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays": "Gleicht eine Zeitraffer- oder Serienaufnahme in Aufnahmereihenfolge an sich selbst an: Flackern verschwindet, ein langsamer Lichtwechsel bleibt",
+  "Exposure": "Belichtung",
+  "White balance": "Weißabgleich",
+  "Match brightness with the Exposure slider": "Gleicht die Helligkeit mit dem Belichtungsregler an",
+  "Match the colour cast with Temp and Tint": "Gleicht den Farbstich mit Temp. und Tönung an",
+  "Reference: {name}": "Referenz: {name}",
+  "none": "keine",
+  "Smoothing": "Glättung",
+  "Matching": "Angleichung",
+  "{count} frames": {
+    "one": "{count} Bild",
+    "other": "{count} Bilder"
+  },
+  "How many frames each frame is averaged over. More evens out slower changes too": "Über wie viele Bilder jedes Bild gemittelt wird. Mehr gleicht auch langsamere Änderungen aus",
+  "Stop": "Stopp",
+  "Stop and change nothing": "Anhalten, ohne etwas zu ändern",
+  "Select two or more photos": "Wählen Sie mindestens zwei Fotos aus",
+  "Select three or more photos": "Wählen Sie mindestens drei Fotos aus",
+  "Match {count} photos": {
+    "one": "{count} Foto angleichen",
+    "other": "{count} Fotos angleichen"
+  },
+  "Smooth {count} photos": {
+    "one": "{count} Foto glätten",
+    "other": "{count} Fotos glätten"
+  },
+  "Turn on Exposure or White balance": "Belichtung oder Weißabgleich einschalten",
+  "Exposure and White balance are both off, so there is nothing to match": "Belichtung und Weißabgleich sind beide aus, es gibt also nichts anzugleichen",
+  "Exposure and White balance are both off, so there is nothing to smooth": "Belichtung und Weißabgleich sind beide aus, es gibt also nichts zu glätten",
+  "Each photo gets one undoable step": "Jedes Foto erhält einen Schritt, der sich rückgängig machen lässt",
+  "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are": "Jedes Foto erhält einen Schritt, der sich rückgängig machen lässt. Das erste und das letzte Bild verankern die Sequenz und bleiben unverändert",
+  "{name}: {reason}": "{name}: {reason}",
+  "Stopped. Nothing was changed.": "Angehalten. Nichts wurde geändert.",
+  "No photos were matched.": "Es wurden keine Fotos angeglichen.",
+  "Matched {count} photos to {name}.": {
+    "one": "{count} Foto an {name} angeglichen.",
+    "other": "{count} Fotos an {name} angeglichen."
+  },
+  "Smoothed {count} photos.": {
+    "one": "{count} Foto geglättet.",
+    "other": "{count} Fotos geglättet."
+  },
+  "Nothing was changed.": "Nichts wurde geändert.",
+  "Every photo already matches {name}.": "Alle Fotos entsprechen bereits {name}.",
+  "The sequence is already even.": "Die Sequenz ist bereits gleichmäßig.",
+  "The colour of {name} couldn't be read, so white balance was left alone.": "Die Farbe von {name} konnte nicht gelesen werden, daher blieb der Weißabgleich unverändert.",
+  "{count} photos reached the end of a slider before matching.": {
+    "one": "{count} Foto hat das Ende eines Reglers erreicht, bevor es angeglichen war.",
+    "other": "{count} Fotos haben das Ende eines Reglers erreicht, bevor sie angeglichen waren."
+  },
+  "{count} couldn't be matched.": {
+    "one": "{count} konnte nicht angeglichen werden.",
+    "other": "{count} konnten nicht angeglichen werden."
+  },
+  "The run failed: {reason}": "Der Durchlauf ist fehlgeschlagen: {reason}",
+  "Choose exposure, colour or both.": "Wählen Sie Belichtung, Farbe oder beides.",
+  "Select at least two photos.": "Wählen Sie mindestens zwei Fotos aus.",
+  "Select at least three photos for a sequence.": "Wählen Sie für eine Sequenz mindestens drei Fotos aus.",
+  "Couldn't render the reference photo, {name}.": "Das Referenzfoto {name} konnte nicht gerendert werden.",
+  "Couldn't render the photo to measure it.": "Das Foto konnte zum Messen nicht gerendert werden.",
+  "Unknown error": "Unbekannter Fehler"
+}

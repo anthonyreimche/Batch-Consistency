@@ -1,0 +1,65 @@
+{
+  "Batch Consistency": "批次一致性",
+  "Reference photo": "參考相片",
+  "The active photo": "目前的相片",
+  "The photo selected first": "最先選取的相片",
+  "Reference": "參考",
+  "Sequence": "序列",
+  "Match every selected photo to one of them: the active photo when it's selected, else the first selected": "將每張選取的相片比對到其中一張：目前的相片（若已選取），否則為最先選取的相片",
+  "Match every selected photo to one of them: the photo selected first": "將每張選取的相片比對到其中一張：最先選取的相片",
+  "The active photo when it's selected, else the first selected": "目前的相片（若已選取），否則為最先選取的相片",
+  "Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays": "依拍攝順序以自身為基準平滑縮時或連拍：閃爍消失，緩慢的光線變化保留",
+  "Exposure": "曝光",
+  "White balance": "白平衡",
+  "Match brightness with the Exposure slider": "用曝光滑桿比對亮度",
+  "Match the colour cast with Temp and Tint": "用色溫與色調比對色偏",
+  "Reference: {name}": "參考：{name}",
+  "none": "無",
+  "Smoothing": "平滑",
+  "Matching": "比對中",
+  "{count} frames": {
+    "other": "{count} 幀"
+  },
+  "How many frames each frame is averaged over. More evens out slower changes too": "每幀取平均的幀數。越多也會平滑較慢的變化",
+  "Stop": "停止",
+  "Stop and change nothing": "停止且不做任何變更",
+  "Select two or more photos": "請選取兩張或更多相片",
+  "Select three or more photos": "請選取三張或更多相片",
+  "Match {count} photos": {
+    "other": "比對 {count} 張相片"
+  },
+  "Smooth {count} photos": {
+    "other": "平滑 {count} 張相片"
+  },
+  "Turn on Exposure or White balance": "請開啟曝光或白平衡",
+  "Exposure and White balance are both off, so there is nothing to match": "曝光與白平衡皆已關閉，沒有可比對的內容",
+  "Exposure and White balance are both off, so there is nothing to smooth": "曝光與白平衡皆已關閉，沒有可平滑的內容",
+  "Each photo gets one undoable step": "每張相片各得到一個可復原的步驟",
+  "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are": "每張相片各得到一個可復原的步驟。首幀與末幀錨定序列並保持不變",
+  "{name}: {reason}": "{name}：{reason}",
+  "Stopped. Nothing was changed.": "已停止。未做任何變更。",
+  "No photos were matched.": "沒有相片被比對。",
+  "Matched {count} photos to {name}.": {
+    "other": "已將 {count} 張相片比對到 {name}。"
+  },
+  "Smoothed {count} photos.": {
+    "other": "已平滑 {count} 張相片。"
+  },
+  "Nothing was changed.": "未做任何變更。",
+  "Every photo already matches {name}.": "所有相片已與 {name} 相符。",
+  "The sequence is already even.": "序列已經均勻。",
+  "The colour of {name} couldn't be read, so white balance was left alone.": "無法讀取 {name} 的顏色，因此未變更白平衡。",
+  "{count} photos reached the end of a slider before matching.": {
+    "other": "{count} 張相片在比對前已到達滑桿的盡頭。"
+  },
+  "{count} couldn't be matched.": {
+    "other": "{count} 張無法比對。"
+  },
+  "The run failed: {reason}": "執行失敗：{reason}",
+  "Choose exposure, colour or both.": "請選擇曝光、顏色或兩者。",
+  "Select at least two photos.": "請至少選取兩張相片。",
+  "Select at least three photos for a sequence.": "序列請至少選取三張相片。",
+  "Couldn't render the reference photo, {name}.": "無法算繪參考相片 {name}。",
+  "Couldn't render the photo to measure it.": "無法算繪相片以進行測量。",
+  "Unknown error": "未知錯誤"
+}

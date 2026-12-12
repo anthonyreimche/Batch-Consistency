@@ -3,10 +3,22 @@
 // The Library panel: what to even out and how, the reference, and the run.
 
 import { api, React } from "./rt";
-import { MIN_PHOTOS, REFERENCE_RULE_TEXT, WINDOWS, type Session } from "./session";
+import { MIN_PHOTOS, REFERENCE_RULE_TEXT, WINDOWS, type ReferenceRule, type Session } from "./session";
 
-const plural = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
-const COUNT_WORD: Record<number, string> = { 2: "two", 3: "three" };
+/** What the run button asks for while too few photos are selected, by the fewest a mode runs on. */
+const TOO_FEW: Record<number, string> = { 2: "Select two or more photos", 3: "Select three or more photos" };
+
+/** How each rule picks the reference, as the Reference option's tooltip and the readout's say it. */
+const RULE_TIPS: Record<ReferenceRule, { mode: string; readout: string }> = {
+  active: {
+    mode: `Match every selected photo to one of them: ${REFERENCE_RULE_TEXT.active}`,
+    readout: REFERENCE_RULE_TEXT.active.charAt(0).toUpperCase() + REFERENCE_RULE_TEXT.active.slice(1),
+  },
+  first: {
+    mode: `Match every selected photo to one of them: ${REFERENCE_RULE_TEXT.first}`,
+    readout: REFERENCE_RULE_TEXT.first.charAt(0).toUpperCase() + REFERENCE_RULE_TEXT.first.slice(1),
+  },
+};
 
 // A file name is set as one box with the punctuation after it, so a wrapped line
 // moves it whole instead of breaking it at a hyphen or space. A name wider than the
@@ -84,28 +96,33 @@ export function ConsistencyPanel({ session }: { session: Session }) {
   api.stores.useCatalogStore((s) => s.activePhotoId);
   const photos = api.stores.useCatalogStore((s) => s.photos);
   const module = api.navigation.useCurrent();
+  const t = api.i18n.useT();
 
   React.useEffect(() => {
     if (statusModule && statusModule !== module) session.clearResult();
   }, [module, statusModule, session]);
 
   const refId = busy ? runReferenceId : session.referenceId();
-  const refLabel = refId ? (photos.find((p) => p.id === refId)?.filename ?? refId) : "none";
+  const refLabel = refId ? (photos.find((p) => p.id === refId)?.filename ?? refId) : t("none");
   const count = Math.max(0, selectedIds.size - (mode === "reference" ? 1 : 2));
   const enough = selectedIds.size >= MIN_PHOTOS[mode];
-  const verb = mode === "reference" ? "Match" : "Smooth";
   const anything = exposure || colour;
   const label = !enough
-    ? `Select ${COUNT_WORD[MIN_PHOTOS[mode]]} or more photos`
+    ? t(TOO_FEW[MIN_PHOTOS[mode]])
     : anything
-      ? `${verb} ${plural(count, "photo")}`
-      : "Turn on Exposure or White balance";
+      ? t(mode === "reference" ? "Match {count} photos" : "Smooth {count} photos", { count })
+      : t("Turn on Exposure or White balance");
   const runTitle = !anything
-    ? `Exposure and White balance are both off, so there is nothing to ${verb.toLowerCase()}`
+    ? t(
+        mode === "reference"
+          ? "Exposure and White balance are both off, so there is nothing to match"
+          : "Exposure and White balance are both off, so there is nothing to smooth",
+      )
     : mode === "reference"
-      ? "Each photo gets one undoable step"
-      : "Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are";
-  const ruleText = REFERENCE_RULE_TEXT[referenceRule];
+      ? t("Each photo gets one undoable step")
+      : t("Each photo gets one undoable step. The first and last frames anchor the sequence and stay as they are");
+  const ruleTips = RULE_TIPS[referenceRule];
+  const [beforeName, afterName = ""] = t("Reference: {name}").split("{name}");
 
   return (
     <ui.Stack gap={8} style={{ padding: 12 }}>
@@ -116,13 +133,13 @@ export function ConsistencyPanel({ session }: { session: Session }) {
         options={[
           {
             value: "reference",
-            label: "Reference",
-            title: `Match every selected photo to one of them: ${ruleText}`,
+            label: t("Reference"),
+            title: t(ruleTips.mode),
           },
           {
             value: "sequence",
-            label: "Sequence",
-            title: "Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays",
+            label: t("Sequence"),
+            title: t("Even out a time-lapse or burst against itself in capture order: flicker goes, a slow change of light stays"),
           },
         ]}
       />
@@ -131,34 +148,35 @@ export function ConsistencyPanel({ session }: { session: Session }) {
           checked={exposure}
           onChange={session.setExposure}
           disabled={busy}
-          label="Exposure"
-          ariaLabel="Exposure"
-          title="Match brightness with the Exposure slider"
+          label={t("Exposure")}
+          ariaLabel={t("Exposure")}
+          title={t("Match brightness with the Exposure slider")}
         />
         <ui.Toggle
           checked={colour}
           onChange={session.setColour}
           disabled={busy}
-          label="White balance"
-          ariaLabel="White balance"
-          title="Match the colour cast with Temp and Tint"
+          label={t("White balance")}
+          ariaLabel={t("White balance")}
+          title={t("Match the colour cast with Temp and Tint")}
         />
       </ui.Stack>
       {mode === "reference" ? (
-        <ui.Text tone="muted" title={ruleText.charAt(0).toUpperCase() + ruleText.slice(1)}>
-          Reference:{" "}
+        <ui.Text tone="muted" title={t(ruleTips.readout)}>
+          {beforeName}
           <WholeName text={refLabel}>
             <ui.Text>{refLabel}</ui.Text>
           </WholeName>
+          {afterName}
         </ui.Text>
       ) : (
-        <ui.Field label="Smoothing">
+        <ui.Field label={t("Smoothing")}>
           <ui.Select
             value={String(window)}
             onChange={(value) => session.setWindow(Number(value))}
-            options={WINDOWS.map((n) => ({ value: String(n), label: `${n} frames` }))}
+            options={WINDOWS.map((n) => ({ value: String(n), label: t("{count} frames", { count: n }) }))}
             disabled={busy}
-            title="How many frames each frame is averaged over. More evens out slower changes too"
+            title={t("How many frames each frame is averaged over. More evens out slower changes too")}
           />
         </ui.Field>
       )}
@@ -167,10 +185,10 @@ export function ConsistencyPanel({ session }: { session: Session }) {
           <ui.ProgressBar
             indeterminate={!progress?.done}
             value={progress ? progress.done / Math.max(1, progress.total) : 0}
-            label={mode === "reference" ? "Matching" : "Smoothing"}
+            label={mode === "reference" ? t("Matching") : t("Smoothing")}
           />
-          <ui.Button size="sm" onClick={session.stop} title="Stop and change nothing">
-            Stop
+          <ui.Button size="sm" onClick={session.stop} title={t("Stop and change nothing")}>
+            {t("Stop")}
           </ui.Button>
         </ui.Row>
       ) : (
@@ -189,7 +207,7 @@ export function ConsistencyPanel({ session }: { session: Session }) {
         <ui.Stack gap={2}>
           {failures.map((f, i) => (
             <ui.Text key={i} tone="muted">
-              {withWholeNames(`${f.filename}: ${f.reason}`, f.filename)}
+              {withWholeNames(t("{name}: {reason}", { name: f.filename, reason: f.reason }), f.filename)}
             </ui.Text>
           ))}
         </ui.Stack>
